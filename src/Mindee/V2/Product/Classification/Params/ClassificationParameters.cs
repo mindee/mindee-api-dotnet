@@ -7,7 +7,7 @@ namespace Mindee.V2.Product.Classification.Params
     ///   Parameters for sending a file to a Classification product.
     /// </summary>
     [ProductAttributes("classification")]
-    public class ClassificationParameters : BaseProductParameters
+    public class ClassificationParameters : BaseClassifierProductParameters
     {
         /// <summary>
         /// Classification parameters to set when sending a file.
@@ -15,9 +15,11 @@ namespace Mindee.V2.Product.Classification.Params
         /// <param name="modelId"></param>
         /// <param name="alias"></param>
         /// <param name="webhookIds"></param>
+        /// <param name="extractionTextContext"><see cref="BaseClassifierProductParameters.ExtractionTextContext" /></param>
         public ClassificationParameters(
             string modelId,
             string alias = null,
-            List<string> webhookIds = null) : base(modelId, alias, webhookIds) { }
+            List<string> webhookIds = null,
+            string extractionTextContext = null) : base(modelId, alias, webhookIds, extractionTextContext) { }
     }
 }

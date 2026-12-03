@@ -83,11 +83,11 @@ namespace Mindee.V2
         ///     Send a file to the asynchronous processing queue for inference.
         /// </summary>
         /// <param name="inputSource">
-        ///     <see cref="LocalInputSource" />
-        ///     <see cref="UrlInputSource" />
+        ///     <see cref="LocalInputSource" /> or <see cref="UrlInputSource" />, the source of the input document
+        ///     (local file or URL).
         /// </param>
         /// <param name="parameters">
-        ///     <see cref="ExtractionParameters" />
+        ///     <see cref="ExtractionParameters" /> Parameters for the inference.
         /// </param>
         /// <param name="ct">Cancellation token.</param>
         /// <returns>
@@ -384,7 +384,7 @@ namespace Mindee.V2
         }
 
         /// <summary>
-        /// Poll until the document is finished processing or the max number of attempts is reached.
+        /// Poll until the RAG document is finished processing or the max number of attempts is reached.
         /// </summary>
         /// <exception cref="MindeeException">Thrown when maxRetries is reached and the annotation isn't ready.</exception>
         private async Task<TAnnotationResponse> PollForRagDocumentAsync<TAnnotationResponse>(

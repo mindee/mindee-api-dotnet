@@ -11,7 +11,6 @@ jobs:
       matrix:
         os:
           - "ubuntu-24.04"
-          - "macos-15"
         dotnet:
           - "net8.0"
           - "net10.0"

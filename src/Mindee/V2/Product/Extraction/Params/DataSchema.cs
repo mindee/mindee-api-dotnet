@@ -37,7 +37,7 @@ namespace Mindee.V2.Product.Extraction.Params
         }
 
         /// <summary>
-        ///     Initializes the Replace property.
+        ///     Initializes the 'Replace' property.
         /// </summary>
         /// <param name="dataSchema"></param>
         /// <exception cref="MindeeInputException"></exception>
