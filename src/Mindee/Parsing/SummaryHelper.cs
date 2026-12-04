@@ -34,6 +34,20 @@ namespace Mindee.Parsing
             return value.ToString();
         }
 
+        public static string FormatDynamic(dynamic value)
+        {
+            return value switch
+            {
+                double d => d % 1 == 0
+                    ? d.ToString("0.0", CultureInfo.InvariantCulture)
+                    : d.ToString(CultureInfo.InvariantCulture),
+
+                bool b => b ? "True" : "False",
+
+                _ => value?.ToString() ?? string.Empty
+            };
+        }
+
         public static string FormatString(string str, int maxLength)
         {
             var strSummary = FormatString(str);
