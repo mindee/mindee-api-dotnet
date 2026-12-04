@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using Mindee.Parsing;
 using Mindee.V2.Parsing.Inference;
 using Mindee.V2.Parsing.Inference.Field;
+using Mindee.V2.Parsing.Inference.Postprocessing;
 
 namespace Mindee.V2.Product.Extraction
 {
@@ -12,22 +13,28 @@ namespace Mindee.V2.Product.Extraction
     public class ExtractionResult
     {
         /// <summary>
-        ///     ResultModel fields..
+        ///     Extracted fields, the key corresponds to the field's name in the data schema.
         /// </summary>
         [JsonPropertyName("fields")]
         public InferenceFields Fields { get; set; }
 
         /// <summary>
-        ///     Full text extraction of the ocr result.
+        ///     If `rawText` was activated, contains the extracted text of the document.
         /// </summary>
         [JsonPropertyName("raw_text")]
         public RawText RawText { get; set; }
 
         /// <summary>
-        ///     RAG metadata.
+        ///     If `rag` was activated, contains metadata about the RAG operation.
         /// </summary>
         [JsonPropertyName("rag")]
         public RagMetadata Rag { get; set; }
+
+        /// <summary>
+        ///     If at least one postprocessing is active, each postprocessing's computed field.
+        /// </summary>
+        [JsonPropertyName("computed_fields")]
+        public ComputedFields ComputedFields { get; set; }
 
         /// <summary>
         ///     A prettier representation of the feature values.
@@ -39,6 +46,14 @@ namespace Mindee.V2.Product.Extraction
             strBuilder.AppendLine("Fields")
                 .AppendLine("======")
                 .AppendLine(Fields?.ToString() ?? string.Empty);
+
+            if (ComputedFields != null && ComputedFields.Count > 0)
+            {
+                strBuilder.AppendLine()
+                    .AppendLine("Computed Fields")
+                    .AppendLine("===============")
+                    .AppendLine(ComputedFields.ToString());
+            }
 
             var summary = strBuilder.ToString().TrimEnd('\n', '\r');
             return SummaryHelper.Clean(summary);
