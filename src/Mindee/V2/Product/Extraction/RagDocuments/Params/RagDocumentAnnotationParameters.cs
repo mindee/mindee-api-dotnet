@@ -8,7 +8,7 @@ namespace Mindee.V2.Product.Extraction.RagDocuments.Params
     /// <summary>
     /// Annotation parameters for RAG documents.
     /// </summary>
-    public class RagDocumentAnnotationParameters : BaseAnnotationParameters
+    public class RagDocumentAnnotationParameters : BaseAnnotationParameters<ExtractionRagAnnotationResponse>
     {
         /// <summary>
         /// New public status to apply to the document (for example, to deactivate it).
@@ -23,7 +23,9 @@ namespace Mindee.V2.Product.Extraction.RagDocuments.Params
         /// <summary>
         /// Default constructor.
         /// </summary>
-        /// <param name="documentId"><see cref="BaseAnnotationParameters.DocumentId"/></param>
+        /// <param name="documentId">
+        ///     <see cref="BaseAnnotationParameters{TAnnotationResponse}.DocumentId"/>
+        /// </param>
         /// <param name="status"><see cref="Status"/></param>
         /// <param name="annotation"><see cref="Annotation"/></param>
         public RagDocumentAnnotationParameters(
@@ -46,9 +48,6 @@ namespace Mindee.V2.Product.Extraction.RagDocuments.Params
         /// </summary>
         public override Dictionary<string, object> GetRequestParameters()
         {
-            if (string.IsNullOrEmpty(DocumentId))
-                throw new System.ArgumentException("DocumentId is required in RagDocumentsAnnotationParameters");
-
             var parameters = new Dictionary<string, object>();
 
             if (!string.IsNullOrEmpty(Status))

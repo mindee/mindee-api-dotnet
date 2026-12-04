@@ -30,7 +30,7 @@ namespace Mindee.V2.Http
         protected ILogger<HttpApiV2>? Logger;
 
         /// <summary>
-        ///     Send a file to the asynchronous processing queue for inference processing.
+        ///     Send a file to the asynchronous processing queue for a product.
         /// </summary>
         /// <param name="parameters">
         ///     <see cref="BaseProductParameters" />
@@ -48,7 +48,7 @@ namespace Mindee.V2.Http
         /// <summary>
         ///     Get the status of an inference that was previously enqueued.
         /// </summary>
-        /// <param name="pollingUrl">The job ID as returned by the predict_async route.</param>
+        /// <param name="pollingUrl">The job ID as returned by the enqueue call.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         public abstract Task<JobResponse> ReqGetJobByUrlAsync(
             string pollingUrl, CancellationToken cancellationToken = default);
@@ -56,7 +56,7 @@ namespace Mindee.V2.Http
         /// <summary>
         ///     Get the status of an inference that was previously enqueued.
         /// </summary>
-        /// <param name="jobId">The job ID as returned by the predict_async route.</param>
+        /// <param name="jobId">The job ID as returned by the enqueue call.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         public abstract Task<JobResponse> ReqGetJobByIdAsync(
             string jobId, CancellationToken cancellationToken = default);
@@ -82,10 +82,10 @@ namespace Mindee.V2.Http
         /// <summary>
         ///     Retrieves a list of resources with the given criteria.
         /// </summary>
-        /// <param name="parameters"><see cref="BaseSearchParameters"/></param>
+        /// <param name="parameters"><see cref="BaseSearchParameters{TSearchResponse}"/></param>
         /// <param name="cancellationToken">Cancellation token.</param>
         public abstract Task<TSearchResponse> ReqGetSearchAsync<TSearchResponse>(
-            BaseSearchParameters parameters, CancellationToken cancellationToken = default)
+            BaseSearchParameters<TSearchResponse> parameters, CancellationToken cancellationToken = default)
             where TSearchResponse : BaseSearchResponse, new();
 
         /// <summary>
@@ -95,7 +95,7 @@ namespace Mindee.V2.Http
         /// <param name="localInputSource"></param>
         /// <param name="cancellationToken"></param>
         public abstract Task<TAnnotationResponse> ReqPostRagDocumentAsync<TAnnotationResponse>(
-            RagDocumentUploadParameters parameters
+            BaseRagDocumentUploadParameters<TAnnotationResponse> parameters
             , LocalInputSource localInputSource
             , CancellationToken cancellationToken = default)
             where TAnnotationResponse : BaseRagAnnotationResponse, new();
@@ -115,14 +115,14 @@ namespace Mindee.V2.Http
         /// <param name="parameters"></param>
         /// <param name="cancellationToken"></param>
         public abstract Task<TAnnotationResponse> ReqPatchRagAnnotationAsync<TAnnotationResponse>(
-            BaseAnnotationParameters parameters, CancellationToken cancellationToken = default)
+            BaseAnnotationParameters<TAnnotationResponse> parameters, CancellationToken cancellationToken = default)
             where TAnnotationResponse : BaseRagAnnotationResponse, new();
 
         /// <summary>
         ///     Deletes a document from the RAG database.
         ///     For extraction models only.
         /// </summary>
-        /// <param name="documentId"></param>
+        /// <param name="documentId">The ID of the document to delete.</param>
         /// <param name="cancellationToken"></param>
         public abstract Task<bool> ReqDeleteExtractionRagDocumentAsync(
             string documentId, CancellationToken cancellationToken = default);
@@ -136,12 +136,12 @@ namespace Mindee.V2.Http
             ModelSearchParameters parameters, CancellationToken cancellationToken = default);
 
         /// <summary>
-        ///     Get the error from the server return.
+        ///     Get the error from the server response.
         /// </summary>
         /// <param name="responseContent">HTTP Status of the response</param>
         /// <param name="statusCode">String content of the response</param>
         /// <exception cref="MindeeHttpExceptionV2"></exception>
-        protected ErrorResponse GetErrorFromContent(int statusCode, string? responseContent)
+        protected ErrorResponse GetErrorFromResponse(int statusCode, string? responseContent)
         {
             Logger?.LogInformation("Parsing error response ...");
             try

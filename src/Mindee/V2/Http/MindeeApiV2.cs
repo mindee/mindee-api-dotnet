@@ -14,7 +14,6 @@ using Mindee.V2.Exceptions;
 using Mindee.V2.Parsing;
 using Mindee.V2.Parsing.Search;
 using Mindee.V2.Product;
-using Mindee.V2.Product.Extraction.RagDocuments.Params;
 using Mindee.V2.Search.Models;
 using RestSharp;
 #if NET6_0_OR_GREATER
@@ -65,22 +64,22 @@ namespace Mindee.V2.Http
 
             AddPredictRequestParameters(inputSource, parameters, request);
 
-            Logger?.LogInformation("HTTP POST to {RequestResource} ...", _baseUrl + request.Resource);
+            Logger?.LogDebug("HTTP POST to {RequestResource} ...", _baseUrl + request.Resource);
             var response = await _httpClient.ExecuteAsync(request, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             return HandleJobResponse(response);
         }
 
         public override async Task<TSearchResponse> ReqGetSearchAsync<TSearchResponse>(
-            BaseSearchParameters parameters, CancellationToken cancellationToken = default)
+            BaseSearchParameters<TSearchResponse> parameters, CancellationToken cancellationToken = default)
         {
-            var searchType = typeof(TSearchResponse);
-            var productAttributes = searchType.GetCustomAttribute<ProductAttributes>();
+            var responseType = typeof(TSearchResponse);
+            var productAttributes = responseType.GetCustomAttribute<ProductAttributes>();
             if (productAttributes == null)
-                throw new Exception($"ProductAttributes must be set for class: {searchType.Name}");
+                throw new Exception($"ProductAttributes must be set for class: {responseType.Name}");
 
             var request = new RestRequest($"/v2/search/{productAttributes.Slug}");
-            Logger?.LogInformation("Searching {} ...", productAttributes.Slug);
+            Logger?.LogInformation("Searching {Slug} ...", productAttributes.Slug);
 
             foreach (KeyValuePair<string, string> entry in parameters.GetRequestParameters())
             {
@@ -91,15 +90,21 @@ namespace Mindee.V2.Http
             cancellationToken.ThrowIfCancellationRequested();
 
             var response = JsonSerializer.Deserialize<TSearchResponse>(GetResponseContent(restResponse));
-            return response ?? throw new MindeeException($"Couldn't deserialize {searchType}.");
+            return response ?? throw new MindeeException($"Couldn't deserialize {responseType}.");
         }
 
         public override async Task<TAnnotationResponse> ReqPostRagDocumentAsync<TAnnotationResponse>(
-            RagDocumentUploadParameters parameters
+            BaseRagDocumentUploadParameters<TAnnotationResponse> parameters
             , LocalInputSource localInputSource
             , CancellationToken cancellationToken = default)
         {
-            var request = new RestRequest("/v2/products/extraction/rag-documents", Method.Post);
+            var responseType = typeof(TAnnotationResponse);
+            var productAttributes = responseType.GetCustomAttribute<ProductAttributes>();
+            if (productAttributes == null)
+                throw new Exception($"ProductAttributes must be set for class: {responseType.Name}");
+
+            var request = new RestRequest(
+                $"/v2/products/{productAttributes.Slug}/rag-documents", Method.Post);
             request.AddFile(
                 "file",
                 localInputSource.FileBytes,
@@ -109,23 +114,39 @@ namespace Mindee.V2.Http
             {
                 request.AddParameter(entry.Key, entry.Value);
             }
+
+            Logger?.LogDebug("HTTP POST to {RequestResource} ...", request.Resource);
             return await ExecuteRagAnnotationRequest<TAnnotationResponse>(request, cancellationToken);
         }
 
         public override async Task<TAnnotationResponse> ReqGetRagAnnotationAsync<TAnnotationResponse>(
             string documentId, CancellationToken cancellationToken = default)
         {
-            var request = new RestRequest($"/v2/products/extraction/rag-documents/{documentId}");
+            var responseType = typeof(TAnnotationResponse);
+            var productAttributes = responseType.GetCustomAttribute<ProductAttributes>();
+            if (productAttributes == null)
+                throw new Exception($"ProductAttributes must be set for class: {responseType.Name}");
+
+            var request = new RestRequest(
+                $"/v2/products/{productAttributes.Slug}/rag-documents/{documentId}");
+
+            Logger?.LogDebug("HTTP GET to {RequestResource} ...", request.Resource);
             return await ExecuteRagAnnotationRequest<TAnnotationResponse>(request, cancellationToken);
         }
 
         public override async Task<TAnnotationResponse> ReqPatchRagAnnotationAsync<TAnnotationResponse>(
-            BaseAnnotationParameters parameters, CancellationToken cancellationToken = default)
+            BaseAnnotationParameters<TAnnotationResponse> parameters, CancellationToken cancellationToken = default)
         {
+            var responseType = typeof(TAnnotationResponse);
+            var productAttributes = responseType.GetCustomAttribute<ProductAttributes>();
+            if (productAttributes == null)
+                throw new Exception($"ProductAttributes must be set for class: {responseType.Name}");
+
             var request = new RestRequest(
-                $"/v2/products/extraction/rag-documents/{parameters.DocumentId}", Method.Patch);
+                $"/v2/products/{productAttributes.Slug}/rag-documents/{parameters.DocumentId}", Method.Patch);
             request.AddJsonBody(parameters.GetRequestParameters());
 
+            Logger?.LogDebug("HTTP PATCH to {RequestResource} ...", request.Resource);
             return await ExecuteRagAnnotationRequest<TAnnotationResponse>(request, cancellationToken);
         }
 
@@ -135,6 +156,7 @@ namespace Mindee.V2.Http
             var request = new RestRequest(
                 $"/v2/products/extraction/rag-documents/{documentId}", Method.Delete);
 
+            Logger?.LogDebug("HTTP DELETE to {RequestResource} ...", request.Resource);
             var restResponse = await _httpClient.ExecuteAsync(request, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -162,6 +184,9 @@ namespace Mindee.V2.Http
         public override async Task<JobResponse> ReqGetJobByIdAsync(
             string jobId, CancellationToken cancellationToken = default)
         {
+            if (string.IsNullOrWhiteSpace(jobId))
+                throw new ArgumentException("Job ID cannot be null or empty.", nameof(jobId));
+
             return await ReqGetJobByUrlAsync($"{_baseUrl}/v2/jobs/{jobId}", cancellationToken);
         }
 
@@ -169,13 +194,12 @@ namespace Mindee.V2.Http
             string pollingUrl, CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrWhiteSpace(pollingUrl))
-                throw new ArgumentNullException(nameof(pollingUrl));
+                throw new ArgumentException("Job URL cannot be null or empty.", nameof(pollingUrl));
 
             var request = new RestRequest(new Uri(pollingUrl));
-            Logger?.LogInformation("HTTP GET to {RequestResource}...", request.Resource);
+            Logger?.LogDebug("HTTP GET to {RequestResource}...", request.Resource);
             var response = await _httpClient.ExecuteAsync(request, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
-            Logger?.LogDebug("HTTP response: {ResponseContent}", response.Content);
             var handledResponse = HandleJobResponse(response);
             return handledResponse;
         }
@@ -187,7 +211,7 @@ namespace Mindee.V2.Http
                 throw new Exception($"ProductAttributes must be set for class: {typeof(TResponse).Name}");
             var request = new RestRequest(
                 $"/v2/products/{productAttributes.Slug}/results/{inferenceId}");
-            Logger?.LogInformation("HTTP GET to {RequestResource}...", request.Resource);
+            Logger?.LogDebug("HTTP GET to {RequestResource}...", request.Resource);
             var queueResponse = await _httpClient.ExecuteAsync(request, ct);
             ct.ThrowIfCancellationRequested();
             return HandleProductResponse<TResponse>(queueResponse);
@@ -197,10 +221,10 @@ namespace Mindee.V2.Http
             string resultUrl, CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrWhiteSpace(resultUrl))
-                throw new ArgumentNullException(nameof(resultUrl));
+                throw new ArgumentException("Result URL cannot be null or whitespace.", nameof(resultUrl));
 
             var request = new RestRequest(new Uri(resultUrl));
-            Logger?.LogInformation("HTTP GET to {RequestResource}...", resultUrl);
+            Logger?.LogDebug("HTTP GET to {RequestResource}...", resultUrl);
             var queueResponse = await _httpClient.ExecuteAsync(request, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             return HandleProductResponse<TResponse>(queueResponse);
@@ -262,7 +286,7 @@ namespace Mindee.V2.Http
             if (statusCode is <= 199 or >= 400)
             {
                 throw new MindeeHttpExceptionV2(
-                    GetErrorFromContent(statusCode, restResponse.Content));
+                    GetErrorFromResponse(statusCode, restResponse.Content));
             }
 
             if (restResponse.Content == null)

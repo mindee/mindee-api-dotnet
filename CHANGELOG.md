@@ -1,5 +1,39 @@
 # Mindee .NET Client Library Changelog
 
+## v4.9.0 - 2026-11-05
+### Fixes
+* :bug: logging should always be silent by default
+* :bug: fix polling logic
+* :bug: minor type fixes
+### Changes
+* :coffin: remove dead v1 products
+* :coffin: remove obsolete workflow methods
+* :recycle: various improvements to RAG methods
+
+
+## v4.8.2 - 2026-09-15
+### Fixes
+* :bug: RAG document params must be typed to response
+
+
+## v4.8.1 - 2026-09-10
+### Fixes
+* :memo: fix header documentation
+* :bug: fix parameter verifications in HMAC method
+* :bug: search params must be typed to response
+
+
+## v4.8.0 - 2026-09-04
+### Changes
+* :sparkles: allow opening a LocalResponse from a stream or buffer
+
+
+## v4.7.0 - 2026-09-03
+### Changes
+* :broom: remove undocumented polling variables
+* :goal_net: better checks for request parameters
+
+
 ## v4.6.0 - 2026-09-02
 ### Changes
 * :sparkles: Add RAG search API

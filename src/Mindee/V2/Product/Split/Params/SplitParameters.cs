@@ -7,7 +7,7 @@ namespace Mindee.V2.Product.Split.Params
     ///     Parameters for sending a file to a Split product.
     /// </summary>
     [ProductAttributes("split")]
-    public class SplitParameters : BaseProductParameters
+    public class SplitParameters : BaseClassifierProductParameters
     {
         /// <summary>
         /// Split parameters to set when sending a file.
@@ -15,9 +15,11 @@ namespace Mindee.V2.Product.Split.Params
         /// <param name="modelId"></param>
         /// <param name="alias"></param>
         /// <param name="webhookIds"></param>
+        /// <param name="extractionTextContext"><see cref="BaseClassifierProductParameters.ExtractionTextContext" /></param>
         public SplitParameters(
             string modelId,
             string alias = null,
-            List<string> webhookIds = null) : base(modelId, alias, webhookIds) { }
+            List<string> webhookIds = null,
+            string extractionTextContext = null) : base(modelId, alias, webhookIds, extractionTextContext) { }
     }
 }

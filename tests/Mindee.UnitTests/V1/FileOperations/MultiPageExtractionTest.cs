@@ -1,0 +1,80 @@
+using Mindee.Input;
+using Mindee.V1.Image;
+using Mindee.V1.Parsing.Common;
+using Mindee.V1.Product.MultiReceiptsDetector;
+
+namespace Mindee.UnitTests.V1.FileOperations
+{
+    [Trait("Category", "ImageExtractor")]
+    [Collection("Docnet")]
+    public class MultiPageExtractionTest
+    {
+        [Fact]
+        public async Task GivenAnImage_ShouldExtractPositionFields()
+        {
+            var image = new LocalInputSource(Constants.V1ProductPath + "multi_receipts_detector/default_sample.jpg");
+            var response = await GetMultiReceiptsDetectorPrediction("complete");
+            var inference = response.Document.Inference;
+
+            var extractor = new ImageExtractor(image);
+            Assert.Equal(1, extractor.GetPageCount());
+
+
+            foreach (var page in inference.Pages)
+            {
+                var subImages = extractor.ExtractImagesFromPage(page.Prediction.Receipts, page.Id);
+                for (var i = 0; i < subImages.Count; i++)
+                {
+                    var extractedImage = subImages[i];
+                    Assert.NotNull(extractedImage.Image);
+                    extractedImage.WriteToFile("Resources/output/");
+
+                    var source = extractedImage.AsInputSource();
+                    Assert.Equal(
+                        $"default_sample_page-001_{i + 1:D3}.jpg",
+                        source.Filename
+                    );
+                }
+            }
+        }
+
+        [Fact]
+        public async Task GivenAPdf_ShouldExtractPositionFields()
+        {
+            var image = new LocalInputSource(
+                Constants.V1ProductPath + "multi_receipts_detector/multipage_sample.pdf");
+            var response = await GetMultiReceiptsDetectorPrediction("multipage_sample");
+            var inference = response.Document.Inference;
+
+            var extractor = new ImageExtractor(image);
+            Assert.Equal(2, extractor.GetPageCount());
+
+            foreach (var page in inference.Pages)
+            {
+                var subImages = extractor.ExtractImagesFromPage(page.Prediction.Receipts, page.Id);
+
+                for (var i = 0; i < subImages.Count; i++)
+                {
+                    var extractedImage = subImages[i];
+                    Assert.NotNull(extractedImage.Image);
+                    extractedImage.WriteToFile("Resources/output/");
+
+                    var source = extractedImage.AsInputSource();
+                    Assert.Equal(
+                        $"multipage_sample_page-{page.Id + 1:D3}_{i + 1:D3}.jpg",
+                        source.Filename
+                    );
+                }
+            }
+        }
+
+        private static async Task<PredictResponse<MultiReceiptsDetectorV1>> GetMultiReceiptsDetectorPrediction(
+            string name)
+        {
+            var fileName = Constants.V1ResourcePath + $"products/multi_receipts_detector/response_v1/{name}.json";
+            var mindeeAPi = UnitTestBase.GetMindeeApi(fileName);
+            return await mindeeAPi.PredictPostAsync<MultiReceiptsDetectorV1>(
+                UnitTestBase.GetFakePredictParameter());
+        }
+    }
+}

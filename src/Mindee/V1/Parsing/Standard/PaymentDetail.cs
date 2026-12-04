@@ -33,7 +33,13 @@ namespace Mindee.V1.Parsing.Standard
         public string Swift { get; set; }
 
         /// <summary>
-        ///     A prettier reprensentation of the payment details.
+        ///     The UK and Irish sort code (6 digits).
+        /// </summary>
+        [JsonPropertyName("sort_code")]
+        public string SortCode { get; set; }
+
+        /// <summary>
+        ///     A prettier representation of the payment details.
         /// </summary>
         public override string ToString()
         {
@@ -57,6 +63,11 @@ namespace Mindee.V1.Parsing.Standard
             if (!string.IsNullOrWhiteSpace(Swift))
             {
                 result.Append($"{Swift}; ");
+            }
+
+            if (!string.IsNullOrWhiteSpace(SortCode))
+            {
+                result.Append($"{SortCode}; ");
             }
 
             return result.ToString().Trim();
