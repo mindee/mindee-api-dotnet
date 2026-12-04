@@ -23,11 +23,12 @@ namespace Mindee.Pdf
         }
 
         /// <summary>
-        /// Save all extracted images to disk.
+        /// Save all extracted PDFs to disk.
         /// </summary>
         /// <param name="outputPath"></param>
         public void SaveAllToDisk(string outputPath)
         {
+            System.IO.Directory.CreateDirectory(outputPath);
             foreach (var extractedPdf in this)
             {
                 extractedPdf.WriteToFile(outputPath);
