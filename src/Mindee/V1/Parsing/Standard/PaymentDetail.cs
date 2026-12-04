@@ -33,7 +33,7 @@ namespace Mindee.V1.Parsing.Standard
         public string Swift { get; set; }
 
         /// <summary>
-        ///     A prettier reprensentation of the payment details.
+        ///     A prettier representation of the payment details.
         /// </summary>
         public override string ToString()
         {

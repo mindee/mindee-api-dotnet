@@ -7,7 +7,7 @@ namespace Mindee.V2.Product.Crop.Params
     /// Parameters for sending a file to a Crop product.
     /// </summary>
     [ProductAttributes("crop")]
-    public class CropParameters : BaseProductParameters
+    public class CropParameters : BaseClassifierProductParameters
     {
         /// <summary>
         /// Crop parameters to set when sending a file.
@@ -15,9 +15,11 @@ namespace Mindee.V2.Product.Crop.Params
         /// <param name="modelId"></param>
         /// <param name="alias"></param>
         /// <param name="webhookIds"></param>
+        /// <param name="extractionTextContext"><see cref="BaseClassifierProductParameters.ExtractionTextContext" /></param>
         public CropParameters(
             string modelId,
             string alias = null,
-            List<string> webhookIds = null) : base(modelId, alias, webhookIds) { }
+            List<string> webhookIds = null,
+            string extractionTextContext = null) : base(modelId, alias, webhookIds, extractionTextContext) { }
     }
 }
