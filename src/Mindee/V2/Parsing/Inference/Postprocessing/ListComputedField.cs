@@ -20,6 +20,17 @@ namespace Mindee.V2.Parsing.Inference.Postprocessing
         public List<DynamicComputedField> Items { get; set; } = [];
 
         /// <summary>
+        /// Initializes a new instance of the <see cref="ListComputedField" /> class.
+        /// </summary>
+        /// <param name="items">List of computed items.</param>
+        /// <param name="error">Optional error.</param>
+        public ListComputedField(List<DynamicComputedField> items = null, PostprocessingError error = null)
+            : base(error)
+        {
+            Items = items ?? [];
+        }
+
+        /// <summary>
         /// List of simple computed items.
         /// </summary>
         public List<SimpleComputedField> SimpleItems
@@ -57,17 +68,6 @@ namespace Mindee.V2.Parsing.Inference.Postprocessing
                     .ToList();
                 return _objectItems;
             }
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ListComputedField" /> class.
-        /// </summary>
-        /// <param name="items">List of computed items.</param>
-        /// <param name="error">Optional error.</param>
-        public ListComputedField(List<DynamicComputedField> items = null, PostprocessingError error = null)
-            : base(error)
-        {
-            Items = items ?? [];
         }
 
         /// <summary>
