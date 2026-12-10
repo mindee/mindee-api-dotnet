@@ -47,13 +47,16 @@ namespace Mindee.V2.Parsing.Inference.Postprocessing
             }
 
             // -------- OBJECT COMPUTED FIELD --------
-            if (jsonObject.TryGetPropertyValue("fields", out var nestedFieldsNode) &&
-                nestedFieldsNode is JsonObject nestedFieldsObj)
+            if (jsonObject.TryGetPropertyValue("fields", out var nestedFieldsNode))
             {
-                var dict = new Dictionary<string, dynamic>();
-                foreach (var field in nestedFieldsObj)
+                Dictionary<string, dynamic> dict = null;
+                if (nestedFieldsNode is JsonObject nestedFieldsObj)
                 {
-                    dict.Add(field.Key, DeserializeJsonNode(field.Value));
+                    dict = new Dictionary<string, dynamic>();
+                    foreach (var field in nestedFieldsObj)
+                    {
+                        dict.Add(field.Key, DeserializeJsonNode(field.Value));
+                    }
                 }
 
                 var objectField = new ObjectComputedField(dict, error);
