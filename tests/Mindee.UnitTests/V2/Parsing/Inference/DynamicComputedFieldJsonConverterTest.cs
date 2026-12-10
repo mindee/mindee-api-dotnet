@@ -66,10 +66,64 @@ namespace Mindee.UnitTests.V2.Parsing.Inference
             Assert.NotNull(field.ObjectField);
             Assert.Null(field.SimpleField);
             Assert.Null(field.ListField);
-            Assert.Equal("John", field.ObjectField.GetValue<string>("first_name"));
-            Assert.Equal(30.0, field.ObjectField.GetValue<double>("age"));
+            Assert.Equal("John", field.ObjectField.Fields["first_name"].SimpleField.Value);
+            Assert.Equal(30.0, (double)field.ObjectField.Fields["age"].SimpleField.Value);
+            Assert.Equal("John", field.ObjectField.SimpleFields["first_name"].Value);
+            Assert.Equal(30.0, (double)field.ObjectField.SimpleFields["age"].Value);
             Assert.Null(field.Error);
             Assert.False(field.HasError);
+        }
+
+        /// <summary>
+        /// Deserializing an object computed field with mixed sub-fields (simple, list, object).
+        /// </summary>
+        [Fact]
+        public void ObjectComputedField_WithMixedSubFields_MustInitializeAppropriateFieldClasses()
+        {
+            var json = """
+                {
+                    "fields": {
+                        "name": "Jane",
+                        "aliases": [
+                            "J",
+                            "Janey"
+                        ],
+                        "details": {
+                            "city": "Paris"
+                        }
+                    },
+                    "error": null
+                }
+                """;
+
+            var field = JsonSerializer.Deserialize<DynamicComputedField>(json);
+
+            Assert.NotNull(field);
+            Assert.Equal(ComputedFieldType.Object, field.Type);
+            Assert.NotNull(field.ObjectField);
+
+            // Simple sub-field
+            var nameField = field.ObjectField.Fields["name"];
+            Assert.Equal(ComputedFieldType.Simple, nameField.Type);
+            Assert.NotNull(nameField.SimpleField);
+            Assert.Equal("Jane", nameField.SimpleField.Value);
+            Assert.Equal("Jane", field.ObjectField.SimpleFields["name"].Value);
+
+            // List sub-field
+            var aliasesField = field.ObjectField.Fields["aliases"];
+            Assert.Equal(ComputedFieldType.List, aliasesField.Type);
+            Assert.NotNull(aliasesField.ListField);
+            Assert.Equal(2, aliasesField.ListField.Items.Count);
+            Assert.Equal("J", aliasesField.ListField.Items[0].SimpleField.Value);
+            Assert.Equal("Janey", aliasesField.ListField.Items[1].SimpleField.Value);
+            Assert.Equal(2, field.ObjectField.ListFields["aliases"].Items.Count);
+
+            // Object sub-field
+            var detailsField = field.ObjectField.Fields["details"];
+            Assert.Equal(ComputedFieldType.Object, detailsField.Type);
+            Assert.NotNull(detailsField.ObjectField);
+            Assert.Equal("Paris", detailsField.ObjectField.Fields["city"].SimpleField.Value);
+            Assert.Equal("Paris", field.ObjectField.ObjectFields["details"].Fields["city"].SimpleField.Value);
         }
     }
 }

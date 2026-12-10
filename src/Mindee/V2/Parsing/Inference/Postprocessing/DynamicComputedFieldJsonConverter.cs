@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
@@ -18,63 +17,131 @@ namespace Mindee.V2.Parsing.Inference.Postprocessing
         public override DynamicComputedField Read(ref Utf8JsonReader reader, Type typeToConvert,
             JsonSerializerOptions options)
         {
-            var jsonObject = JsonSerializer.Deserialize<JsonObject>(ref reader, options);
-            if (jsonObject == null)
+            var jsonNode = JsonSerializer.Deserialize<JsonNode>(ref reader, options);
+            if (jsonNode == null)
             {
                 return null;
             }
 
-            PostprocessingError error = null;
-            if (jsonObject.TryGetPropertyValue("error", out var errorNode) && errorNode != null)
+            // Primitive value (e.g. "John", 30, true, null)
+            if (jsonNode is JsonValue jsonValue)
             {
-                error = errorNode.Deserialize<PostprocessingError>(options);
+                var simpleField = new SimpleComputedField(DeserializePrimitiveValue(jsonValue));
+                return new DynamicComputedField(ComputedFieldType.Simple, simpleField: simpleField);
             }
 
-            // -------- LIST COMPUTED FIELD --------
-            if (jsonObject.TryGetPropertyValue("items", out var itemsNode) &&
-                itemsNode is JsonArray itemsArray)
+            // Raw JSON array (e.g. ["JANE"])
+            if (jsonNode is JsonArray jsonArray)
             {
-                var listField = new ListComputedField(error: error);
-                foreach (var item in itemsArray)
+                var listField = new ListComputedField();
+                foreach (var item in jsonArray)
                 {
                     if (item != null)
                     {
                         listField.Items.Add(item.Deserialize<DynamicComputedField>(options));
+                    }
+                    else
+                    {
+                        listField.Items.Add(new DynamicComputedField(
+                            ComputedFieldType.Simple, simpleField: new SimpleComputedField(null)));
                     }
                 }
 
                 return new DynamicComputedField(ComputedFieldType.List, listField: listField);
             }
 
-            // -------- OBJECT COMPUTED FIELD --------
-            if (jsonObject.TryGetPropertyValue("fields", out var nestedFieldsNode))
+            if (jsonNode is JsonObject jsonObject)
             {
-                Dictionary<string, dynamic> dict = null;
-                if (nestedFieldsNode is JsonObject nestedFieldsObj)
+                PostprocessingError error = null;
+                if (jsonObject.TryGetPropertyValue("error", out var errorNode) && errorNode != null)
                 {
-                    dict = new Dictionary<string, dynamic>();
-                    foreach (var field in nestedFieldsObj)
+                    error = errorNode.Deserialize<PostprocessingError>(options);
+                }
+
+                // -------- LIST COMPUTED FIELD (wrapped with "items") --------
+                if (jsonObject.TryGetPropertyValue("items", out var itemsNode) &&
+                    (itemsNode == null || itemsNode is JsonArray))
+                {
+                    var listField = new ListComputedField(error: error);
+                    foreach (var item in (itemsNode as JsonArray) ?? new JsonArray())
                     {
-                        dict.Add(field.Key, DeserializeJsonNode(field.Value));
+                        if (item != null)
+                        {
+                            listField.Items.Add(item.Deserialize<DynamicComputedField>(options));
+                        }
+                        else
+                        {
+                            listField.Items.Add(new DynamicComputedField(ComputedFieldType.Simple, simpleField: new SimpleComputedField(null)));
+                        }
+                    }
+
+                    return new DynamicComputedField(ComputedFieldType.List, listField: listField);
+                }
+
+                // -------- OBJECT COMPUTED FIELD (wrapped with "fields") --------
+                if (jsonObject.TryGetPropertyValue("fields", out var nestedFieldsNode))
+                {
+                    ComputedFields fields = null;
+                    if (nestedFieldsNode is JsonObject nestedFieldsObj)
+                    {
+                        fields = new ComputedFields();
+                        foreach (var field in nestedFieldsObj)
+                        {
+                            if (field.Value != null)
+                            {
+                                fields.Add(field.Key, field.Value.Deserialize<DynamicComputedField>(options));
+                            }
+                            else
+                            {
+                                fields.Add(field.Key, new DynamicComputedField(ComputedFieldType.Simple, simpleField: new SimpleComputedField(null)));
+                            }
+                        }
+                    }
+
+                    var objectField = new ObjectComputedField(fields, error);
+                    return new DynamicComputedField(ComputedFieldType.Object, objectField: objectField);
+                }
+
+                // -------- SIMPLE COMPUTED FIELD (wrapped with "value") --------
+                if (jsonObject.TryGetPropertyValue("value", out var valueNode))
+                {
+                    dynamic val = null;
+                    if (valueNode != null)
+                    {
+                        val = DeserializePrimitiveValue(valueNode);
+                    }
+
+                    var simpleField = new SimpleComputedField(val, error);
+                    return new DynamicComputedField(ComputedFieldType.Simple, simpleField: simpleField);
+                }
+
+                // -------- RAW OBJECT COMPUTED FIELD (arbitrary JSON object) --------
+                var rawFields = new ComputedFields();
+                foreach (var field in jsonObject)
+                {
+                    if (field.Key == "error" && error != null)
+                    {
+                        continue;
+                    }
+
+                    if (field.Value != null)
+                    {
+                        rawFields.Add(field.Key, field.Value.Deserialize<DynamicComputedField>(options));
+                    }
+                    else
+                    {
+                        rawFields.Add(field.Key, new DynamicComputedField(ComputedFieldType.Simple, simpleField: new SimpleComputedField(null)));
                     }
                 }
 
-                var objectField = new ObjectComputedField(dict, error);
-                return new DynamicComputedField(ComputedFieldType.Object, objectField: objectField);
+                var rawObjectField = new ObjectComputedField(rawFields, error);
+                return new DynamicComputedField(ComputedFieldType.Object, objectField: rawObjectField);
             }
 
-            // -------- SIMPLE COMPUTED FIELD --------
-            dynamic val = null;
-            if (jsonObject.TryGetPropertyValue("value", out var valueNode) && valueNode != null)
-            {
-                val = DeserializeJsonNode(valueNode);
-            }
-
-            var simpleField = new SimpleComputedField(val, error);
-            return new DynamicComputedField(ComputedFieldType.Simple, simpleField: simpleField);
+            return null;
         }
 
-        private static object DeserializeJsonNode(JsonNode node)
+        private static dynamic DeserializePrimitiveValue(JsonNode node)
         {
             if (node == null)
             {
@@ -84,51 +151,19 @@ namespace Mindee.V2.Parsing.Inference.Postprocessing
             if (node is JsonValue jsonValue)
             {
                 var kind = jsonValue.GetValueKind();
-                switch (kind)
+                return kind switch
                 {
-                    case JsonValueKind.True:
-                        return true;
-                    case JsonValueKind.False:
-                        return false;
-                    case JsonValueKind.Number:
-                        if (jsonValue.TryGetValue<double>(out var doubleVal))
-                        {
-                            return doubleVal;
-                        }
-                        return jsonValue.ToString();
-                    case JsonValueKind.String:
-                        return jsonValue.GetValue<string>();
-                    case JsonValueKind.Null:
-                    case JsonValueKind.Undefined:
-                        return null;
-                    default:
-                        return jsonValue.ToString();
-                }
+                    JsonValueKind.True => true,
+                    JsonValueKind.False => false,
+                    JsonValueKind.Number => jsonValue.TryGetValue<double>(out var doubleVal) ? doubleVal : jsonValue.ToString(),
+                    JsonValueKind.String => jsonValue.GetValue<string>(),
+                    JsonValueKind.Null => null,
+                    JsonValueKind.Undefined => null,
+                    _ => jsonValue.ToString()
+                };
             }
 
-            if (node is JsonArray jsonArray)
-            {
-                var list = new List<object>();
-                foreach (var item in jsonArray)
-                {
-                    list.Add(DeserializeJsonNode(item));
-                }
-
-                return list;
-            }
-
-            if (node is JsonObject childObject)
-            {
-                var dict = new Dictionary<string, dynamic>();
-                foreach (var kvp in childObject)
-                {
-                    dict.Add(kvp.Key, DeserializeJsonNode(kvp.Value));
-                }
-
-                return dict;
-            }
-
-            return null;
+            return node.ToString();
         }
 
         /// <summary>

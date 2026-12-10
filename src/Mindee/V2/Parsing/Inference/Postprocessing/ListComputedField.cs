@@ -75,12 +75,21 @@ namespace Mindee.V2.Parsing.Inference.Postprocessing
         /// </summary>
         public override string ToString()
         {
+            return ToString(0);
+        }
+
+        /// <summary>
+        /// String representation of the list computed field, indented relative to its parent context.
+        /// </summary>
+        /// <param name="indent">Indent level of the parent context (each level equals two spaces).</param>
+        public string ToString(int indent)
+        {
             if (Items == null || Items.Count == 0)
             {
                 return "\n";
             }
 
-            const string separator = "\n  * ";
+            var separator = $"\n{new string(' ', System.Math.Max(0, (indent + 1) * 2))}* ";
             var builder = new StringBuilder();
 
             foreach (var item in Items)

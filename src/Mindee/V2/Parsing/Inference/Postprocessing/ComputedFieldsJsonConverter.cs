@@ -28,10 +28,9 @@ namespace Mindee.V2.Parsing.Inference.Postprocessing
 
             foreach (var jsonNode in jsonObject)
             {
-                if (jsonNode.Value != null)
-                {
-                    fields.Add(jsonNode.Key, jsonNode.Value.Deserialize<DynamicComputedField>(options));
-                }
+                fields.Add(jsonNode.Key, jsonNode.Value != null
+                    ? jsonNode.Value.Deserialize<DynamicComputedField>(options)
+                    : new DynamicComputedField(ComputedFieldType.Simple, simpleField: new SimpleComputedField(null)));
             }
 
             return fields;

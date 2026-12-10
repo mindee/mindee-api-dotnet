@@ -40,11 +40,11 @@ namespace Mindee.V2.Parsing.Inference.Postprocessing
                 {
                     if (fieldValue.Type == ComputedFieldType.List && fieldValue.ListField != null && fieldValue.ListField.Items.Count > 0)
                     {
-                        line.Append(fieldValue.ListField);
+                        line.Append(fieldValue.ListField.ToString(indent));
                     }
                     else if (fieldValue.Type == ComputedFieldType.Object && fieldValue.ObjectField != null)
                     {
-                        line.Append('\n').Append(fieldValue.ObjectField);
+                        line.Append('\n').Append(fieldValue.ObjectField.ToString(indent));
                     }
                     else if (fieldValue.SimpleField != null)
                     {
