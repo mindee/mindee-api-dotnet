@@ -54,13 +54,13 @@
 
   <!-- .NET 6+ packages -->
   <ItemGroup Condition="'$(TargetFramework)' != 'net472' And '$(TargetFramework)' != 'net48'">
-    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.2" />
-    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.2" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.2"/>
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.2"/>
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.2"/>
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.2"/>
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.2" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.16"/>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16"/>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16"/>
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.16"/>
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
     <PackageReference Include="RestSharp" Version="113.1.0" />
   </ItemGroup>
 
