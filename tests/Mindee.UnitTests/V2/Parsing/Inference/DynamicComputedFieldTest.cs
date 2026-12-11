@@ -4,11 +4,11 @@ using Mindee.V2.Parsing.Inference.Postprocessing;
 namespace Mindee.UnitTests.V2.Parsing.Inference
 {
     /// <summary>
-    /// Tests for <see cref="DynamicComputedFieldJsonConverter" />.
+    /// Tests for <see cref="DynamicComputedField" />.
     /// </summary>
     [Trait("Category", "V2")]
-    [Trait("Category", "DynamicComputedFieldJsonConverter")]
-    public class DynamicComputedFieldJsonConverterTest
+    [Trait("Category", "DynamicComputedField")]
+    public class DynamicComputedFieldTest
     {
         /// <summary>
         /// Deserializing an object computed field with "fields": null and an error
