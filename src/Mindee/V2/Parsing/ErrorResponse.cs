@@ -9,23 +9,6 @@ namespace Mindee.V2.Parsing
     /// </summary>
     public class ErrorResponse : BaseResponse, IErrorResponse
     {
-        /// <summary>
-        /// Empty constructor.
-        /// </summary>
-        public ErrorResponse() { }
-
-        /// <summary>
-        ///     Constructor with all attributes.
-        /// </summary>
-        public ErrorResponse(int status, string title, string detail, string code, List<ErrorItem> errors)
-        {
-            Status = status;
-            Title = title;
-            Detail = detail;
-            Code = code;
-            Errors = errors;
-        }
-
         /// <inheritdoc />
         [JsonPropertyName("status")]
         public int Status { get; set; }
@@ -45,6 +28,23 @@ namespace Mindee.V2.Parsing
         /// <inheritdoc />
         [JsonPropertyName("errors")]
         public List<ErrorItem> Errors { get; set; }
+
+        /// <summary>
+        /// Empty constructor.
+        /// </summary>
+        public ErrorResponse() { }
+
+        /// <summary>
+        ///     Constructor with all attributes.
+        /// </summary>
+        public ErrorResponse(int status, string title, string detail, string code, List<ErrorItem> errors)
+        {
+            Status = status;
+            Title = title;
+            Detail = detail;
+            Code = code;
+            Errors = errors;
+        }
 
         /// <summary>
         ///     To make the error prettier to display.

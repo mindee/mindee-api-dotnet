@@ -1,6 +1,6 @@
 using Mindee.V2.Parsing.Inference.Field;
 
-namespace Mindee.UnitTests.V2.Parsing
+namespace Mindee.UnitTests.V2.Parsing.Inference
 {
     [Trait("Category", "V2")]
     [Trait("Category", "Parsing")]

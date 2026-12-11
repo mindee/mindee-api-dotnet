@@ -369,6 +369,52 @@ namespace Mindee.UnitTests.V2.Product.Extraction
             Assert.Null(rag.RetrievedDocumentId);
         }
 
+        [Fact]
+        public void Postprocessing_allFilled_mustDeserializeSuccessfully()
+        {
+            var response = LoadResponse("extraction/postprocessing/response_all_filled.json");
+            AssertInferenceResponse(response);
+
+            var result = response.Inference.Result;
+            Assert.NotNull(result.ComputedFields);
+            Assert.Equal(5, result.ComputedFields.Count);
+            Assert.True((bool)result.ComputedFields["is_adult"].SimpleField.Value);
+            Assert.Equal("123 ANY STREET, TORONTO, ON, MOM OMO, Canada", result.ComputedFields["complete_address"].SimpleField.Value);
+            Assert.Equal(-924.0, (double)result.ComputedFields["days_valid"].SimpleField.Value);
+            Assert.Single(result.ComputedFields["given_names_list"].ListField.Items);
+            var holder = result.ComputedFields["holder"].ObjectField;
+            Assert.NotNull(holder);
+            Assert.Single(holder.ListFields["given_names"].Items);
+            Assert.Equal("JANE", holder.ListFields["given_names"].Items[0].SimpleField.Value);
+            Assert.Equal("DOE", holder.SimpleFields["surnames"].Value);
+            Assert.Equal("1975-11-20", holder.SimpleFields["date_of_birth"].Value);
+
+            var rstOutput = File.ReadAllText(
+                Constants.V2ProductPath + "extraction/postprocessing/response_all_filled.rst");
+            Assert.Equal(
+                UnitTestBase.NormalizeLineEndings(rstOutput),
+                UnitTestBase.NormalizeLineEndings(response.Inference.ToString())
+            );
+        }
+
+        [Fact]
+        public void Postprocessing_oneError_mustExposeErrorDetails()
+        {
+            var response = LoadResponse("extraction/postprocessing/response_one_error.json");
+            AssertInferenceResponse(response);
+
+            var result = response.Inference.Result;
+            Assert.NotNull(result.ComputedFields);
+            Assert.Equal(5, result.ComputedFields.Count);
+
+            var errorField = result.ComputedFields["complete_address"];
+            Assert.Null(errorField.SimpleField.Value);
+            Assert.NotNull(errorField.Error);
+            Assert.True(errorField.HasError);
+            Assert.Equal("input_error", errorField.Error.Code);
+            Assert.Contains("no populated components", errorField.Error.Message);
+        }
+
         private static ExtractionResponse LoadResponse(string path)
         {
             var localResponse = new LocalResponse(

@@ -2,9 +2,8 @@ using System;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
-using Mindee.V2.Parsing.Inference.Field;
 
-namespace Mindee.V2.Parsing.Inference
+namespace Mindee.V2.Parsing.Inference.Field
 {
     /// <summary>
     ///     Custom deserializer for <see cref="InferenceFields" />
