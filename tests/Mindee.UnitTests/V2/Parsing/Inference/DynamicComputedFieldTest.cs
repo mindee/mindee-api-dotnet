@@ -4,17 +4,17 @@ using Mindee.V2.Parsing.Inference.Postprocessing;
 namespace Mindee.UnitTests.V2.Parsing.Inference
 {
     /// <summary>
-    /// Tests for <see cref="DynamicComputedFieldJsonConverter" />.
+    /// Tests for <see cref="DynamicComputedField" />.
     /// </summary>
     [Trait("Category", "V2")]
-    [Trait("Category", "DynamicComputedFieldJsonConverter")]
-    public class DynamicComputedFieldJsonConverterTest
+    [Trait("Category", "DynamicComputedField")]
+    public class DynamicComputedFieldTest
     {
         /// <summary>
         /// Deserializing an object computed field with "fields": null and an error
         /// should recognize it as an ObjectComputedField and retain the error.
         /// </summary>
-        [Fact]
+        [Fact(DisplayName = "object computed field with null fields and an error must be recognized as object")]
         public void ObjectComputedField_WithNullFieldsAndError_MustBeRecognizedAsObject()
         {
             var json = """
@@ -46,7 +46,7 @@ namespace Mindee.UnitTests.V2.Parsing.Inference
         /// <summary>
         /// Deserializing an object computed field with populated fields and no error.
         /// </summary>
-        [Fact]
+        [Fact(DisplayName = "object computed field with populated fields and no error must be recognized as object")]
         public void ObjectComputedField_WithPopulatedFields_MustBeRecognizedAsObject()
         {
             var json = """
@@ -77,7 +77,7 @@ namespace Mindee.UnitTests.V2.Parsing.Inference
         /// <summary>
         /// Deserializing an object computed field with mixed sub-fields (simple, list, object).
         /// </summary>
-        [Fact]
+        [Fact(DisplayName = "object computed field with mixed sub-fields must initialize appropriate field classes")]
         public void ObjectComputedField_WithMixedSubFields_MustInitializeAppropriateFieldClasses()
         {
             var json = """

@@ -95,7 +95,19 @@ namespace Mindee.V2.Parsing.Inference.Postprocessing
             foreach (var item in Items)
             {
                 builder.Append(separator);
-                builder.Append(item);
+
+                if (item != null && item.Type == ComputedFieldType.Object && item.ObjectField != null)
+                {
+                    builder.Append(item.ObjectField.ToStringFromList(indent + 1));
+                }
+                else if (item != null && item.Type == ComputedFieldType.List && item.ListField != null)
+                {
+                    builder.Append(item.ListField.ToString(indent + 1));
+                }
+                else
+                {
+                    builder.Append(item);
+                }
             }
 
             return builder.ToString();

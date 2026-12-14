@@ -117,5 +117,17 @@ namespace Mindee.V2.Parsing.Inference.Postprocessing
         {
             return Fields.ToString(indent + 1);
         }
+
+        /// <summary>
+        /// Formatted string representation suitable for embedding directly after a list bullet, where
+        /// the bullet marker itself already accounts for one level of visual indentation. Identical to
+        /// <see cref="ToString(int)" />, except the leading padding of the first line is stripped so it
+        /// doesn't duplicate the indentation already provided by the bullet.
+        /// </summary>
+        /// <param name="indent">Indent level of the parent context (each level equals two spaces).</param>
+        public string ToStringFromList(int indent)
+        {
+            return Fields.ToString(indent + 1).TrimStart();
+        }
     }
 }

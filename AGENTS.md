@@ -3,7 +3,7 @@
   Only adjust as needed to conform to TypeScript conventions, ex `my_method` becomes `MyMethod`.
 
 ## Testing
-- Test fixtures are located in the `./tests/resources` directory.
+- Test fixtures are located in the `./tests/resources` directory, this is a git submodule.
 
 ## Releases
 - A release must be in a separate branch called `release/X.X.X` where X.X.X is the version number.
