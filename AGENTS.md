@@ -1,9 +1,17 @@
-## Code Converting
+## Code Creation
+- Limit actions to what is asked for, don't fix or add anything on your own. Don't be eager.
+  If there are problems, unforseen consequences, or inconsistencies with instructions: stop and ask for clarification or confirmation.
+- Method and class descriptions should be succint and to the point.
+  Never describe in detail *what* is done, this is what the code is for.
+  If you feel it's important to describe *why* something is done, ask for confirmation before writing.
+
+## Code Conversion
 - When given code in another language for conversion, keep the original's overall naming for class, variable, and function names.
   Only adjust as needed to conform to TypeScript conventions, ex `my_method` becomes `MyMethod`.
 
 ## Testing
-- Test fixtures are located in the `./tests/resources` directory, this is a git submodule.
+- Test fixtures are located in the `./tests/resources` directory, this is a submodule shared with other Mindee SDKs.
+- Prefer higher level tests using the shared fixtures rather than low-level tests using inline fixtures.
 
 ## Releases
 - A release must be in a separate branch called `release/X.X.X` where X.X.X is the version number.
