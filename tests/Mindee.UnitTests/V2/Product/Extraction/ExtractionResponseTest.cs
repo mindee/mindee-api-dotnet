@@ -10,7 +10,7 @@ namespace Mindee.UnitTests.V2.Product.Extraction
     public class ExtractionResponseTest
     {
         [Fact]
-        public void FinancialDocument_WhenEmpty_MustHaveValidProperties()
+        public void FinancialDocument_WhenEmpty_HasValidProperties()
         {
             var response = LoadResponse("extraction/financial_document/blank.json");
             AssertInferenceResponse(response);
@@ -49,7 +49,7 @@ namespace Mindee.UnitTests.V2.Product.Extraction
         }
 
         [Fact]
-        public void FinancialDocument_WhenComplete_MustHaveValidProperties()
+        public void FinancialDocument_WhenComplete_HasValidProperties()
         {
             var response = LoadResponse("extraction/financial_document/complete.json");
             AssertInferenceResponse(response);
@@ -85,7 +85,7 @@ namespace Mindee.UnitTests.V2.Product.Extraction
 
 
         [Fact]
-        public void DeepNestedFields_mustExposeCorrectTypes()
+        public void DeepNestedFields_AreTypedCorrectly()
         {
             var response = LoadResponse("extraction/deep_nested_fields.json");
             AssertInferenceResponse(response);
@@ -122,7 +122,7 @@ namespace Mindee.UnitTests.V2.Product.Extraction
         }
 
         [Fact]
-        public void StandardFieldTypes_mustExposeFileValues()
+        public void StandardFieldTypes_ExposesFileProperties()
         {
             var response = LoadResponse("extraction/standard_field_types.json");
             AssertInferenceResponse(response);
@@ -144,7 +144,7 @@ namespace Mindee.UnitTests.V2.Product.Extraction
         }
 
         [Fact]
-        public void StandardFieldTypes_mustExposeSimpleFieldValues()
+        public void StandardFieldTypes_RecognisesSimpleFields()
         {
             var response = LoadResponse("extraction/standard_field_types.json");
             AssertInferenceResponse(response);
@@ -185,7 +185,7 @@ namespace Mindee.UnitTests.V2.Product.Extraction
         }
 
         [Fact]
-        public void StandardFieldTypes_mustExposeSimpleListFieldValues()
+        public void StandardFieldTypes_RecognisesSimpleListFields()
         {
             var response = LoadResponse("extraction/standard_field_types.json");
             AssertInferenceResponse(response);
@@ -207,7 +207,7 @@ namespace Mindee.UnitTests.V2.Product.Extraction
         }
 
         [Fact]
-        public void StandardFieldTypes_mustExposeObjectFieldValues()
+        public void StandardFieldTypes_RecognisesObjectFields()
         {
             var response = LoadResponse("extraction/standard_field_types.json");
             AssertInferenceResponse(response);
@@ -232,7 +232,7 @@ namespace Mindee.UnitTests.V2.Product.Extraction
         }
 
         [Fact]
-        public void StandardFieldTypes_mustExposeObjectListFieldValues()
+        public void StandardFieldTypes_RecognisesObjectListFields()
         {
             var response = LoadResponse("extraction/standard_field_types.json");
             AssertInferenceResponse(response);
@@ -266,7 +266,7 @@ namespace Mindee.UnitTests.V2.Product.Extraction
         }
 
         [Fact]
-        public void StandardFieldTypes_mustHaveLocations()
+        public void StandardFieldTypes_ExposesUsableConfidenceAndLocations()
         {
             var response = LoadResponse("extraction/standard_field_types.json");
             AssertInferenceResponse(response);
@@ -288,7 +288,7 @@ namespace Mindee.UnitTests.V2.Product.Extraction
         }
 
         [Fact]
-        public void RstOutput_mustBeValid()
+        public void RstOutput_IsValid()
         {
             var response = LoadResponse("extraction/standard_field_types.json");
             var rstOutput = File.ReadAllText(
@@ -305,7 +305,7 @@ namespace Mindee.UnitTests.V2.Product.Extraction
         }
 
         [Fact]
-        public void RawText_whenActivated_mustExposeProperties()
+        public void RawText_WhenActivated_IsParsedAndExposed()
         {
             var response = LoadResponse("extraction/raw_texts.json");
             AssertInferenceResponse(response);
@@ -334,7 +334,7 @@ namespace Mindee.UnitTests.V2.Product.Extraction
         }
 
         [Fact]
-        public void Rag_whenMatched_mustExposeProperties()
+        public void Rag_WhenMatched_ExposesMetadata()
         {
             var response = LoadResponse("extraction/rag_matched.json");
             AssertInferenceResponse(response);
@@ -352,7 +352,7 @@ namespace Mindee.UnitTests.V2.Product.Extraction
         }
 
         [Fact]
-        public void Rag_whenNotMatched_mustExposeProperties()
+        public void Rag_WhenNotMatched_ExposesMetadata()
         {
             var response = LoadResponse("extraction/rag_not_matched.json");
             AssertInferenceResponse(response);
@@ -370,7 +370,7 @@ namespace Mindee.UnitTests.V2.Product.Extraction
         }
 
         [Fact]
-        public void Postprocessing_allFilled_mustDeserializeSuccessfully()
+        public void Postprocessing_WhenAllFilled_DeserializesComputedFields()
         {
             var response = LoadResponse("extraction/postprocessing/response_all_filled.json");
             AssertInferenceResponse(response);
@@ -402,7 +402,7 @@ namespace Mindee.UnitTests.V2.Product.Extraction
         }
 
         [Fact]
-        public void Postprocessing_oneError_mustExposeErrorDetails()
+        public void Postprocessing_WhenOneError_ExposesErrorDetails()
         {
             var response = LoadResponse("extraction/postprocessing/response_errors.json");
             AssertInferenceResponse(response);
