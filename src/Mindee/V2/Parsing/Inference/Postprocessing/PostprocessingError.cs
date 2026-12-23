@@ -8,26 +8,34 @@ namespace Mindee.V2.Parsing.Inference.Postprocessing
     public class PostprocessingError
     {
         /// <summary>
-        /// Postprocessing error code.
+        /// A machine-readable code specific to the occurrence of the problem.
         /// </summary>
         [JsonPropertyName("code")]
         public string Code { get; set; }
 
         /// <summary>
-        /// Postprocessing error message.
+        /// A human-readable explanation specific to the occurrence of the problem.
         /// </summary>
-        [JsonPropertyName("message")]
-        public string Message { get; set; }
+        [JsonPropertyName("detail")]
+        public string Detail { get; set; }
+
+        /// <summary>
+        /// A short, human-readable summary of the problem.
+        /// </summary>
+        [JsonPropertyName("title")]
+        public string Title { get; set; }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="PostprocessingError" /> class.
         /// </summary>
-        /// <param name="code">Postprocessing error code.</param>
-        /// <param name="message">Postprocessing error message.</param>
-        public PostprocessingError(string code = null, string message = null)
+        /// <param name="code">Machine-readable error code.</param>
+        /// <param name="detail">Human-readable explanation of the problem.</param>
+        /// <param name="title">Short summary of the problem.</param>
+        public PostprocessingError(string code = null, string detail = null, string title = null)
         {
             Code = code;
-            Message = message;
+            Detail = detail;
+            Title = title;
         }
 
         /// <summary>
@@ -37,10 +45,10 @@ namespace Mindee.V2.Parsing.Inference.Postprocessing
         {
             if (string.IsNullOrEmpty(Code))
             {
-                return Message ?? string.Empty;
+                return Detail ?? string.Empty;
             }
 
-            return $"[{Code}] {Message}";
+            return $"[{Code}] {Title}: {Detail}";
         }
     }
 }

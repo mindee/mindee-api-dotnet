@@ -415,8 +415,9 @@ namespace Mindee.UnitTests.V2.Product.Extraction
             Assert.Null(errorField.SimpleField.Value);
             Assert.NotNull(errorField.Error);
             Assert.True(errorField.HasError);
-            Assert.Equal("input_error", errorField.Error.Code);
-            Assert.Contains("no populated components", errorField.Error.Message);
+            Assert.Equal("POSTPROC-001", errorField.Error.Code);
+            Assert.Equal("Postprocessing Input Error", errorField.Error.Title);
+            Assert.Contains("no populated components", errorField.Error.Detail);
 
             var holderField = result.ComputedFields["holder"];
             Assert.NotNull(holderField.ObjectField);
@@ -426,8 +427,9 @@ namespace Mindee.UnitTests.V2.Product.Extraction
             Assert.Empty(holderField.ObjectField.Fields);
             Assert.NotNull(holderField.Error);
             Assert.True(holderField.HasError);
-            Assert.Equal("computation_failed", holderField.Error.Code);
-            Assert.Equal("Failed to compute object fields.", holderField.Error.Message);
+            Assert.Equal("POSTPROC-002", holderField.Error.Code);
+            Assert.Equal("Postprocessing Execution Error", holderField.Error.Title);
+            Assert.Contains("compute object", holderField.Error.Detail);
             Assert.Same(holderField.Error, holderField.ObjectField.Error);
         }
 
